@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Закупки</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="topbar">
+    <span class="brand">FastFood Network</span>
+    <a href="/">Главная</a>
+    <a href="/orders">Заказы</a>
+    <a href="/inventory">Склад</a>
+    <a href="/purchasing">Закупки</a>
+    <a href="/reports/completed">Отчёт</a>
+</div>
+
+<div class="container">
+    <h1>Закупки</h1>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <div class="card">
+        <h2 class="mt-0">Создать заказ поставщику</h2>
+        <form method="post" action="/purchasing/create" class="form-row">
+            <input type="text" name="supplier" placeholder="Поставщик" required/>
+            <button type="submit">Создать черновик</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <table>
+            <tr>
+                <th>ID</th><th>Поставщик</th><th>Статус</th><th>Создан</th><th></th>
+            </tr>
+            <tr th:each="o : ${orders}">
+                <td th:text="${o.id}"></td>
+                <td th:text="${o.supplier}"></td>
+                <td>
+                    <span th:text="${o.status}"
+                          th:class="'badge badge-' + ${o.status}"></span>
+                </td>
+                <td th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                <td><a th:href="@{'/purchasing/' + ${o.id}}" class="btn btn-sm">Открыть</a></td>
+            </tr>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>

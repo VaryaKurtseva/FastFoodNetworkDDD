@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Заказ</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="topbar">
+    <span class="brand">FastFood Network</span>
+    <a href="/">Главная</a>
+    <a href="/orders">Заказы</a>
+    <a href="/inventory">Склад</a>
+    <a href="/purchasing">Закупки</a>
+    <a href="/reports/completed">Отчёт</a>
+</div>
+
+<div class="container">
+    <h1 th:text="'Заказ #' + ${order.id}"></h1>
+
+    <div class="card">
+        <p>
+            Статус:
+            <span th:text="${order.status}"
+                  th:class="'badge badge-' + ${order.status}"></span>
+        </p>
+        <p>Сумма: <b th:text="${order.totalSum} + ' ₽'"></b></p>
+        <p class="muted" th:text="'Создан: ' + ${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}"></p>
+        <p class="muted" th:if="${order.completedAt != null}"
+           th:text="'Выдан: ' + ${#temporals.format(order.completedAt, 'dd.MM.yyyy HH:mm')}"></p>
+    </div>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <!-- Добавление позиции -->
+    <div class="card" th:if="${order.status == 'DRAFT'}">
+        <h2 class="mt-0">Добавить позицию</h2>
+        <form method="post" th:action="@{'/orders/' + ${order.id} + '/items'}" class="form-row">
+            <input type="text" name="name" placeholder="Название" required/>
+            <input type="number" step="0.01" name="price" placeholder="Цена" min="0.01" required/>
+            <button type="submit">Добавить</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="mt-0">Позиции</h2>
+        <table>
+            <tr>
+                <th>ID</th><th>Название</th><th>Цена</th><th>Готово</th><th>Действия</th>
+            </tr>
+            <tr th:each="i : ${order.items}">
+                <td th:text="${i.id}"></td>
+                <td th:text="${i.name}"></td>
+                <td th:text="${i.price} + ' ₽'"></td>
+                <td th:text="${i.ready} ? 'Да' : 'Нет'"></td>
+                <td>
+                    <form th:if="${order.status == 'DRAFT'}" method="post"
+                          th:action="@{'/orders/' + ${order.id} + '/items/' + ${i.id} + '/remove'}"
+                          style="display:inline">
+                        <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                    </form>
+                    <form th:if="${order.status == 'PLACED' or order.status == 'PREPARING'}"
+                          method="post"
+                          th:action="@{'/orders/' + ${order.id} + '/items/' + ${i.id} + '/ready'}"
+                          style="display:inline">
+                        <button type="submit" class="btn btn-success btn-sm">Готово</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <form th:if="${order.status == 'DRAFT'}" method="post"
+              th:action="@{'/orders/' + ${order.id} + '/send'}" style="display:inline">
+            <button type="submit">Отправить на кухню</button>
+        </form>
+        <form th:if="${order.status == 'READY'}" method="post"
+              th:action="@{'/orders/' + ${order.id} + '/complete'}" style="display:inline">
+            <button type="submit" class="btn-success">Выдать заказ</button>
+        </form>
+        <form th:if="${order.status == 'DRAFT' or order.status == 'PLACED'}" method="post"
+              th:action="@{'/orders/' + ${order.id} + '/cancel'}" style="display:inline">
+            <button type="submit" class="btn-danger">Отменить</button>
+        </form>
+        <a href="/orders" class="btn btn-secondary" style="margin-left:8px">← К списку</a>
+    </div>
+
+</div>
+</body>
+</html>

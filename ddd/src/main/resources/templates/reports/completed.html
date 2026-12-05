@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Отчёт по выданным заказам</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="topbar">
+    <span class="brand">FastFood Network</span>
+    <a href="/">Главная</a>
+    <a href="/orders">Заказы</a>
+    <a href="/inventory">Склад</a>
+    <a href="/purchasing">Закупки</a>
+    <a href="/reports/completed">Отчёт</a>
+</div>
+
+<div class="container">
+    <h1>Отчёт по выданным заказам</h1>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <div class="card">
+        <form method="get" action="/reports/completed" class="form-row">
+            <label>С <input type="date" name="from" th:value="${from}"/></label>
+            <label>По <input type="date" name="to" th:value="${to}"/></label>
+            <button type="submit">Показать</button>
+        </form>
+    </div>
+
+    <div class="card" th:if="${row != null}">
+        <h2 class="mt-0">Результат</h2>
+        <p>Количество выданных заказов: <b th:text="${row.count}"></b></p>
+        <p>Общая сумма: <b th:text="${row.totalSum} + ' ₽'"></b></p>
+        <p class="muted">Источник данных: ClickHouse. Обновление — с задержкой до 3 секунд после выдачи заказа.</p>
+    </div>
+
+</div>
+</body>
+</html>

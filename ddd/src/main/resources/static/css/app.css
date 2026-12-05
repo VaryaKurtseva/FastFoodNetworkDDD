@@ -1,0 +1,164 @@
+/* ===== Базовое ===== */
+* { box-sizing: border-box; }
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    background: #f4f6f8;
+    color: #1f2933;
+    margin: 0;
+    padding: 0;
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* ===== Шапка ===== */
+.topbar {
+    background: #1f2933;
+    color: #fff;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+.topbar a {
+    color: #cbd2d9;
+    text-decoration: none;
+    font-weight: 500;
+}
+.topbar a:hover { color: #fff; }
+.topbar .brand {
+    font-weight: 700;
+    font-size: 18px;
+    color: #fff;
+}
+
+/* ===== Заголовки ===== */
+h1 { font-size: 24px; margin: 0 0 16px; }
+h2 { font-size: 18px; margin: 24px 0 12px; }
+
+/* ===== Карточки ===== */
+.card {
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+/* ===== Таблицы ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e4e7eb;
+}
+th {
+    background: #f0f4f8;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    color: #52606d;
+}
+tr:hover td { background: #f9fafb; }
+
+/* ===== Кнопки ===== */
+button, .btn {
+    display: inline-block;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .15s;
+}
+button:hover, .btn:hover { background: #1d4ed8; }
+
+.btn-secondary { background: #6b7280; }
+.btn-secondary:hover { background: #4b5563; }
+
+.btn-success { background: #16a34a; }
+.btn-success:hover { background: #15803d; }
+
+.btn-danger { background: #dc2626; }
+.btn-danger:hover { background: #b91c1c; }
+
+.btn-sm { padding: 5px 10px; font-size: 13px; }
+
+/* ===== Формы ===== */
+input[type="text"],
+input[type="number"],
+input[type="date"],
+input[type="datetime-local"],
+select {
+    padding: 8px 10px;
+    border: 1px solid #cbd2d9;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
+    transition: border .15s;
+}
+input:focus, select:focus { border-color: #2563eb; }
+
+.form-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+/* ===== Бейджи статусов ===== */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+.badge-DRAFT      { background: #e5e7eb; color: #374151; }
+.badge-PLACED     { background: #dbeafe; color: #1e40af; }
+.badge-PREPARING  { background: #fef3c7; color: #92400e; }
+.badge-READY      { background: #d1fae5; color: #065f46; }
+.badge-COMPLETED  { background: #bbf7d0; color: #14532d; }
+.badge-CANCELLED  { background: #fee2e2; color: #991b1b; }
+
+/* ===== Сообщения об ошибках ===== */
+.error {
+    background: #fee2e2;
+    color: #991b1b;
+    border-left: 4px solid #dc2626;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-bottom: 16px;
+    font-weight: 500;
+}
+
+/* ===== Ссылки ===== */
+a { color: #2563eb; }
+a:hover { color: #1d4ed8; }
+
+.muted { color: #6b7280; font-size: 14px; }
+.mt-0 { margin-top: 0; }
+
+.badge-SENT      { background: #dbeafe; color: #1e40af; }
+.badge-REJECTED  { background: #fee2e2; color: #991b1b; }
+.badge-ACCEPTED  { background: #e0e7ff; color: #3730a3; }
+.badge-SHIPPED   { background: #fef3c7; color: #92400e; }
+.badge-ARRIVED   { background: #ffedd5; color: #9a3412; }
+.badge-CHECKED   { background: #fef9c3; color: #854d0e; }
+.badge-RECEIVED  { background: #bbf7d0; color: #14532d; }
+.badge-RETURNED  { background: #fee2e2; color: #991b1b; }

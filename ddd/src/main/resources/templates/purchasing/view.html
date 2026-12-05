@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Заказ поставщику</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="topbar">
+    <span class="brand">FastFood Network</span>
+    <a href="/">Главная</a>
+    <a href="/orders">Заказы</a>
+    <a href="/inventory">Склад</a>
+    <a href="/purchasing">Закупки</a>
+    <a href="/reports/completed">Отчёт</a>
+</div>
+
+<div class="container">
+    <h1 th:text="'Заказ поставщику #' + ${order.id}"></h1>
+
+    <div class="card">
+        <p>Поставщик: <b th:text="${order.supplier}"></b></p>
+        <p>
+            Статус:
+            <span th:text="${order.status}"
+                  th:class="'badge badge-' + ${order.status}"></span>
+        </p>
+        <p class="muted" th:text="'Создан: ' + ${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}"></p>
+    </div>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <!-- Добавление строки: только DRAFT -->
+    <div class="card" th:if="${order.status == 'DRAFT'}">
+        <h2 class="mt-0">Добавить строку</h2>
+        <form method="post" th:action="@{'/purchasing/' + ${order.id} + '/lines'}" class="form-row">
+            <input type="text" name="product" placeholder="Продукт" required/>
+            <input type="number" step="0.01" name="quantity" placeholder="Количество, кг" min="0.01" required/>
+            <input type="date" name="expiryDate" required title="Срок годности"/>
+            <button type="submit">Добавить</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="mt-0">Строки заказа</h2>
+        <table>
+            <tr>
+                <th>ID</th><th>Продукт</th><th>Количество, кг</th><th>Срок годности</th><th>Обработана</th><th></th>
+            </tr>
+            <tr th:each="l : ${order.lines}">
+                <td th:text="${l.id}"></td>
+                <td th:text="${l.product}"></td>
+                <td th:text="${l.quantity}"></td>
+                <td th:text="${#temporals.format(l.expiryDate, 'dd.MM.yyyy')}"></td>
+                <td th:text="${l.accepted} ? 'Да' : 'Нет'"></td>
+                <td>
+                    <form th:if="${order.status == 'DRAFT'}" method="post"
+                          th:action="@{'/purchasing/' + ${order.id} + '/lines/' + ${l.id} + '/remove'}"
+                          style="display:inline">
+                        <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Кнопки переходов по статусу -->
+    <div class="card">
+        <form th:if="${order.status == 'DRAFT'}" method="post"
+              th:action="@{'/purchasing/' + ${order.id} + '/send'}" style="display:inline">
+            <button type="submit">Отправить поставщику</button>
+        </form>
+
+        <form th:if="${order.status == 'SENT'}" method="post"
+              th:action="@{'/purchasing/' + ${order.id} + '/supplier-accept'}" style="display:inline">
+            <button type="submit" class="btn-success">Поставщик принял</button>
+        </form>
+        <form th:if="${order.status == 'SENT'}" method="post"
+              th:action="@{'/purchasing/' + ${order.id} + '/supplier-reject'}" style="display:inline">
+            <button type="submit" class="btn-danger">Поставщик отказал</button>
+        </form>
+
+        <form th:if="${order.status == 'ACCEPTED'}" method="post"
+              th:action="@{'/purchasing/' + ${order.id} + '/ship'}" style="display:inline">
+            <button type="submit">Отгружено</button>
+        </form>
+
+        <form th:if="${order.status == 'SHIPPED'}" method="post"
+              th:action="@{'/purchasing/' + ${order.id} + '/arrive'}" style="display:inline">
+            <button type="submit">Прибыло</button>
+        </form>
+
+        <form th:if="${order.status == 'ARRIVED'}" method="post"
+              th:action="@{'/purchasing/' + ${order.id} + '/check'}" style="display:inline">
+            <button type="submit">Проверить продукцию</button>
+        </form>
+
+        <form th:if="${order.status == 'CHECKED'}" method="post"
+              th:action="@{'/purchasing/' + ${order.id} + '/accept'}" style="display:inline">
+            <button type="submit" class="btn-success">Принять и оприходовать</button>
+        </form>
+        <form th:if="${order.status == 'CHECKED'}" method="post"
+              th:action="@{'/purchasing/' + ${order.id} + '/reject'}" style="display:inline">
+            <button type="submit" class="btn-danger">Отклонить и вернуть</button>
+        </form>
+
+        <a href="/purchasing" class="btn btn-secondary" style="margin-left:8px">← К списку</a>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>FastFood Network</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="topbar">
+    <span class="brand">FastFood Network</span>
+    <a href="/">Главная</a>
+    <a href="/orders">Заказы</a>
+    <a href="/inventory">Склад</a>
+    <a href="/purchasing">Закупки</a>
+    <a href="/reports/completed">Отчёт</a>
+</div>
+
+<div class="container">
+    <h1>FastFood Network</h1>
+    <p class="muted">Единое веб-приложение ресторанной сети: закупки, склад, заказы посетителей и аналитика.</p>
+
+    <div class="card">
+        <h2 class="mt-0">Разделы</h2>
+        <div class="form-row">
+            <a href="/orders" class="btn">Заказы посетителей</a>
+            <a href="/inventory" class="btn">Склад</a>
+            <a href="/purchasing" class="btn">Закупки</a>
+            <a href="/reports/completed" class="btn btn-secondary">Отчёт</a>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2 class="mt-0">Что можно сделать</h2>
+        <ul>
+            <li><b>Заказы:</b> создать черновик, добавить позиции, отправить на кухню, отметить готовность, выдать или отменить.</li>
+            <li><b>Склад:</b> принять партию (кг, срок годности), списать по FEFO, проверить остатки.</li>
+            <li><b>Закупки:</b> заказ поставщику, ответ поставщика, отгрузка, прибытие, проверка, приёмка или возврат.</li>
+            <li><b>Отчёт:</b> количество и сумма выданных заказов за период (источник — ClickHouse).</li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

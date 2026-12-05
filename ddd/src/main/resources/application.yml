@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/fastfood
+    username: fastfood
+    password: fastfood
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+  thymeleaf:
+    cache: false
+
+server:
+  port: 8088
+
+clickhouse:
+  url: jdbc:clickhouse://localhost:8123/default?compress=0
+  username: default
+  password: ""

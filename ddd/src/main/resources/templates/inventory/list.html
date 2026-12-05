@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Склад</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="topbar">
+    <span class="brand">FastFood Network</span>
+    <a href="/">Главная</a>
+    <a href="/orders">Заказы</a>
+    <a href="/inventory">Склад</a>
+    <a href="/purchasing">Закупки</a>
+    <a href="/reports/completed">Отчёт</a>
+</div>
+
+<div class="container">
+    <h1>Склад</h1>
+
+    <div th:if="${error}" class="error" th:text="${error}"></div>
+
+    <div class="card">
+        <h2 class="mt-0">Принять партию</h2>
+        <form method="post" action="/inventory/receive" class="form-row">
+            <input type="text" name="product" placeholder="Продукт" required/>
+            <input type="number" step="0.01" name="quantity" placeholder="Количество, кг" min="0.01" required/>
+            <input type="date" name="expiryDate" required title="Срок годности"/>
+            <button type="submit">Принять</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2 class="mt-0">Списать со склада (FEFO)</h2>
+        <form method="post" action="/inventory/consume" class="form-row">
+            <input type="text" name="product" placeholder="Продукт" required/>
+            <input type="number" step="0.01" name="quantity" placeholder="Количество, кг" required/>
+            <button type="submit" class="btn-danger">Списать</button>
+        </form>
+        <p class="muted">Списание идёт с партии с ближайшим сроком годности. Просроченные не учитываются.</p>
+    </div>
+
+    <div class="card">
+        <h2 class="mt-0">Партии</h2>
+        <table>
+            <tr>
+                <th>ID</th><th>Продукт</th><th>Количество, кг</th><th>Срок годности до:</th><th>Принято</th>
+            </tr>
+            <tr th:each="b : ${batches}">
+                <td th:text="${b.id}"></td>
+                <td th:text="${b.product}"></td>
+                <td th:text="${b.quantity}"></td>
+                <td th:text="${#temporals.format(b.expiryDate, 'dd.MM.yyyy')}"></td>
+                <td th:text="${#temporals.format(b.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+            </tr>
+        </table>
+    </div>
+</div>
+</body>
+</html>

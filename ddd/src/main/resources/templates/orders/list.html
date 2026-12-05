@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Заказы</title>
+    <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="topbar">
+    <span class="brand">FastFood Network</span>
+    <a href="/">Главная</a>
+    <a href="/orders">Заказы</a>
+    <a href="/inventory">Склад</a>
+    <a href="/purchasing">Закупки</a>
+    <a href="/reports/completed">Отчёт</a>
+</div>
+
+<div class="container">
+    <h1>Заказы</h1>
+
+    <div class="card">
+        <form method="post" action="/orders/create">
+            <button type="submit">+ Создать черновик заказа</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Статус</th>
+                <th>Сумма</th>
+                <th>Создан</th>
+                <th></th>
+            </tr>
+            <tr th:each="o : ${orders}">
+                <td th:text="${o.id}"></td>
+                <td>
+                    <span th:text="${o.status}"
+                          th:class="'badge badge-' + ${o.status}"></span>
+                </td>
+                <td th:text="${o.totalSum} + ' ₽'"></td>
+                <td th:text="${#temporals.format(o.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                <td><a th:href="@{'/orders/' + ${o.id}}" class="btn btn-sm">Открыть</a></td>
+            </tr>
+        </table>
+    </div>
+
+</div>
+</body>
+</html>
