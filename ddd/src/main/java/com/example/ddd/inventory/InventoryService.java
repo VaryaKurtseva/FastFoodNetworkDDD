@@ -1,5 +1,7 @@
 package com.example.ddd.inventory;
 
+import com.example.ddd.events.CriticalStockLevelReached;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,9 +13,12 @@ import java.util.List;
 public class InventoryService {
 
     private final StockBatchRepository repo;
+    private final ApplicationEventPublisher eventPublisher;
+    private static final BigDecimal CRITICAL_THRESHOLD = new BigDecimal("5");
 
-    public InventoryService(StockBatchRepository repo) {
+    public InventoryService(StockBatchRepository repo, ApplicationEventPublisher eventPublisher) {
         this.repo = repo;
+        this.eventPublisher = eventPublisher;
     }
 
     public List<StockBatch> findAll() {
@@ -32,6 +37,31 @@ public class InventoryService {
         repo.save(batch);
     }
 
+
+    @Transactional
+    public void writeOffExpired() {
+        LocalDate today = LocalDate.now();
+        List<StockBatch> expired = repo.findAll().stream()
+                .filter(b -> b.getExpiryDate().isBefore(today))
+                .filter(b -> b.getQuantity().compareTo(BigDecimal.ZERO) > 0)
+                .toList();
+
+        for (StockBatch batch : expired) {
+            batch.setQuantity(BigDecimal.ZERO); // Списываем в ноль
+            repo.save(batch);
+        }
+    }
+
+    @Transactional
+    public void adjustStock(Long batchId, BigDecimal actualQty) {
+        StockBatch batch = repo.findById(batchId)
+                .orElseThrow(() -> new IllegalArgumentException("Партия не найдена"));
+        if (actualQty.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalStateException("Фактическое количество не может быть отрицательным");
+        }
+        batch.setQuantity(actualQty);
+        repo.save(batch);
+    }
     @Transactional
     public void consume(String product, BigDecimal qty) {
         if (qty.compareTo(BigDecimal.ZERO) <= 0) {
@@ -59,6 +89,12 @@ public class InventoryService {
             batch.setQuantity(batch.getQuantity().subtract(take));
             remaining = remaining.subtract(take);
             repo.save(batch);
+        }
+
+        // Проверка критического запаса после списания
+        BigDecimal newTotal = total.subtract(qty);
+        if (newTotal.compareTo(CRITICAL_THRESHOLD) < 0) {
+            eventPublisher.publishEvent(new CriticalStockLevelReached(product, newTotal, CRITICAL_THRESHOLD));
         }
     }
 }
