@@ -1,30 +1,25 @@
 package com.example.ddd.analytics;
 
-import com.example.ddd.orders.CustomerOrderRepository;
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 
-import java.lang.reflect.Field;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
-@SpringBootTest
 class CqrsSeparationTest {
 
-    @Autowired OrderReportQueryService queryService;
+    private final JavaClasses classes = new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages("com.example.ddd");
 
     @Test
-    void queryService_mustNotDependOnPostgresRepository() {
-        // Query-сервис не должен иметь поле CustomerOrderRepository
-        boolean hasPostgresRepo = false;
-        for (Field f : OrderReportQueryService.class.getDeclaredFields()) {
-            if (CustomerOrderRepository.class.isAssignableFrom(f.getType())) {
-                hasPostgresRepo = true;
-            }
-        }
-        assertThat(hasPostgresRepo)
-                .as("Query-сервис не должен зависеть от операционной БД (CQRS)")
-                .isFalse();
+    void queryService_mustNotDependOnCommandSideRepositories() {
+        noClasses()
+                .that().resideInAPackage("..analytics..")
+                .should().dependOnClassesThat()
+                .resideInAPackage("..orders..")
+                .because("Query-сторона CQRS не должна зависеть от командной стороны (PostgreSQL)")
+                .check(classes);
     }
 }

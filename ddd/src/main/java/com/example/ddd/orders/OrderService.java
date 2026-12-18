@@ -35,7 +35,6 @@ public class OrderService {
         return repo.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Заказ не найден: " + id));
     }
-
     @Transactional
     public CustomerOrder createDraft() {
         CustomerOrder order = new CustomerOrder();
@@ -73,6 +72,17 @@ public class OrderService {
         repo.save(order);
     }
 
+
+
+    @Transactional
+    public void cancelOrder(Long orderId) {
+        CustomerOrder order = findById(orderId);
+        if (!"DRAFT".equals(order.getStatus()) && !"PLACED".equals(order.getStatus())) {
+            throw new IllegalStateException("Отмена после начала приготовления запрещена");
+        }
+        order.setStatus("CANCELLED");
+        repo.save(order);
+    }
     @Transactional
     public void sendToKitchen(Long orderId) {
         CustomerOrder order = findById(orderId);
@@ -112,9 +122,7 @@ public class OrderService {
         order.setCompletedAt(LocalDateTime.now());
         repo.save(order);
 
-        BigDecimal total = order.getTotalSum() == null
-                ? BigDecimal.ZERO
-                : order.getTotalSum();
+        BigDecimal total = order.getTotalSum() == null ? BigDecimal.ZERO : order.getTotalSum();
         try {
             OutboxEvent event = new OutboxEvent();
             event.setAggregateId(order.getId().toString());
@@ -128,15 +136,5 @@ public class OrderService {
         } catch (JacksonException e) {
             throw new IllegalStateException("Не удалось сохранить событие выдачи", e);
         }
-    }
-
-    @Transactional
-    public void cancelOrder(Long orderId) {
-        CustomerOrder order = findById(orderId);
-        if (!"DRAFT".equals(order.getStatus()) && !"PLACED".equals(order.getStatus())) {
-            throw new IllegalStateException("Отмена после начала приготовления запрещена");
-        }
-        order.setStatus("CANCELLED");
-        repo.save(order);
     }
 }

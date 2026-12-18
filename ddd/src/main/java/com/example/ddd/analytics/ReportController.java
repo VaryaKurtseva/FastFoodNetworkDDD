@@ -28,11 +28,21 @@ public class ReportController {
         LocalDate today = LocalDate.now();
         if (from == null) from = today.minusDays(7);
         if (to == null) to = today;
-        try {
-            model.addAttribute("row", queryService.getCompletedReport(from, to));
-        } catch (RuntimeException e) {
-            model.addAttribute("error", e.getMessage());
+
+        if (from.isAfter(to)) {
+            model.addAttribute("error", "Дата 'С' не может быть позже даты 'По'");
+        } else {
+            try {
+                // Тип возвращаемого значения — CompletedOrderReportQuery.ReportRow.
+                // В шаблоне используются поля count и totalSum — они совпадают.
+                CompletedOrderReportQuery.ReportRow row =
+                        queryService.getCompletedReport(from, to);
+                model.addAttribute("row", row);
+            } catch (RuntimeException e) {
+                model.addAttribute("error", e.getMessage());
+            }
         }
+
         model.addAttribute("from", from);
         model.addAttribute("to", to);
         return "reports/completed";

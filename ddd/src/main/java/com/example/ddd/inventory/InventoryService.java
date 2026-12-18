@@ -61,6 +61,22 @@ public class InventoryService {
         }
         batch.setQuantity(actualQty);
         repo.save(batch);
+
+        // Учитываем изменение запаса после подсчёта:
+        // пересчитываем суммарный остаток по продукту (только годные партии,
+        // срок годности включительно по дате ресторана) и публикуем событие,
+        // если остаток ниже критического порога.
+        LocalDate today = LocalDate.now();
+        BigDecimal total = repo.findByProductOrderByExpiryDateAsc(batch.getProduct())
+                .stream()
+                .filter(b -> !b.getExpiryDate().isBefore(today))
+                .map(StockBatch::getQuantity)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        if (total.compareTo(CRITICAL_THRESHOLD) < 0) {
+            eventPublisher.publishEvent(
+                    new CriticalStockLevelReached(batch.getProduct(), total, CRITICAL_THRESHOLD));
+        }
     }
     @Transactional
     public void consume(String product, BigDecimal qty) {

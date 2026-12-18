@@ -17,6 +17,12 @@
 
 <div class="container">
     <h1>Склад</h1>
+    <div th:if="${notifications != null and !notifications.isEmpty()}" class="card">
+        <h2 class="mt-0">Уведомления</h2>
+        <ul>
+            <li th:each="msg : ${notifications}" th:text="${msg}"></li>
+        </ul>
+    </div>
 
     <div th:if="${error}" class="error" th:text="${error}"></div>
 

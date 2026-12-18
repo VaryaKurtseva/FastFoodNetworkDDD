@@ -5,21 +5,27 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 
 /**
- * Query-модель CQRS: только чтение аналитических данных из ClickHouse.
- * Ничего не пишет в PostgreSQL и не меняет состояние.
+ * Query-модель CQRS: только чтение аналитических данных.
+ * Зависит от порта CompletedOrderReportQuery, а не от конкретного ClickHouseClient.
  */
 @Service
 public class OrderReportQueryService {
 
-    private final ClickHouseClient clickHouse;
+    private final CompletedOrderReportQuery query;
 
-    public OrderReportQueryService(ClickHouseClient clickHouse) {
-        this.clickHouse = clickHouse;
+    public OrderReportQueryService(CompletedOrderReportQuery query) {
+        this.query = query;
     }
 
-    public ClickHouseClient.ReportRow getCompletedReport(LocalDate from, LocalDate to) {
+    public CompletedOrderReportQuery.ReportRow getCompletedReport(LocalDate from, LocalDate to) {
+        if (from == null || to == null) {
+            throw new IllegalArgumentException("Параметры from/to обязательны");
+        }
+        if (from.isAfter(to)) {
+            throw new IllegalArgumentException("Дата 'from' не может быть позже 'to'");
+        }
         try {
-            return clickHouse.queryReport(from, to);
+            return query.queryReport(from, to);
         } catch (Exception e) {
             throw new IllegalStateException("Не удалось получить отчёт: " + e.getMessage(), e);
         }
