@@ -44,7 +44,8 @@ docker ps -a --filter name=fastfood-postgres
 4. Для проверки соотвествования параметров вводим: 
 ```powershell
 docker ps -a --filter name=fastfood-postgres
-```. 
+```
+
 Если вывод данной команды отличается от такого вывода: 
 ```
 [POSTGRES_DB=fastfood POSTGRES_USER=fastfood POSTGRES_PASSWORD=fastfood ...]
