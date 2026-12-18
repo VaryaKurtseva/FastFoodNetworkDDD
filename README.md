@@ -28,7 +28,7 @@ docker version
 
 # 3. Запуск PostgreSQL
 
-# 3.1. Запуск контейнера
+## 3.1. Запуск контейнера
 
 Выбор необходимого сценария:
 
@@ -43,39 +43,40 @@ docker ps -a --filter name=fastfood-postgres
 3. Если вводится такая строчка: Status = Exited / Created / Restarting, то нужен пункт 3.1.2.
 4. Для проверки соотвествования параметров вводим: 
 ```powershell
-docker ps -a --filter name=fastfood-postgres
+docker inspect fastfood-postgres --format "{{.Config.Env}}"
 ```
 
 Если вывод данной команды отличается от такого вывода: 
 ```
 [POSTGRES_DB=fastfood POSTGRES_USER=fastfood POSTGRES_PASSWORD=fastfood ...]
-```, то нужен пункт 3.1.3.
+```
+, то нужен пункт 3.1.3.
 
-# 3.1.1. Контейнера нет (первый запуск)
+### 3.1.1. Контейнера нет (первый запуск)
 
 ```powershell
 docker run -d --name fastfood-postgres -e POSTGRES_DB=fastfood -e POSTGRES_USER=fastfood -e POSTGRES_PASSWORD=fastfood -p 5432:5432 postgres:16
 ```
-# 3.1.2. Контейнер есть, но остановлен
+### 3.1.2. Контейнер есть, но остановлен
 
 ```powershell
 docker start fastfood-postgres
 ```
 
-# 3.1.3. Контейнер есть, но с другими параметрами
+### 3.1.3. Контейнер есть, но с другими параметрами
 
 ```powershell
 docker rm -f fastfood-postgres
 docker run -d --name fastfood-postgres -e POSTGRES_DB=fastfood -e POSTGRES_USER=fastfood -e POSTGRES_PASSWORD=fastfood -p 5432:5432 postgres:16
 ```
-# 3.2. Проверка запуска контейнера
+## 3.2. Проверка запуска контейнера
 
 ```powershell
-docker run -d --name fastfood-postgres -e POSTGRES_DB=fastfood -e POSTGRES_USER=fastfood -e POSTGRES_PASSWORD=fastfood -p 5432:5432 postgres:16
+docker ps --filter name=fastfood-postgres
 ```
 # 4. Запуск ClickHouse — сценарии по состоянию контейнера
 
-# 4.1. Запуск контейнера в докере
+## 4.1. Запуск контейнера в докере
 
 Выбор необходимого сценария:
 
@@ -93,33 +94,35 @@ docker inspect fastfood-clickhouse --format "{{.Config.Env}}"
 ``` 
 Если вывод данной команды отличается от такого вывода: `CLICKHOUSE_DB=default`, `CLICKHOUSE_USER=default`, `CLICKHOUSE_PASSWORD=`, то нужен пункт 4.1.3.
 
-# 4.1.1 Контейнера нет (первый запуск)
+### 4.1.1 Контейнера нет (первый запуск)
 
 ```powershell
 docker run -d --name fastfood-clickhouse -p 8123:8123 -p 9000:9000 -e CLICKHOUSE_DB=default -e CLICKHOUSE_USER=default -e CLICKHOUSE_PASSWORD= clickhouse/clickhouse-server:24.3
 ```
-# 4.1.2. Контейнер есть, но остановлен
+### 4.1.2. Контейнер есть, но остановлен
 
 ```powershell
 docker start fastfood-clickhouse
 ```
-# 4.1.3. Контейнер есть, но с другими параметрами
+### 4.1.3. Контейнер есть, но с другими параметрами
 
 ```powershell
+docker rm -f fastfood-clickhouse
 docker run -d --name fastfood-clickhouse -p 8123:8123 -p 9000:9000 -e CLICKHOUSE_DB=default -e CLICKHOUSE_USER=default -e CLICKHOUSE_PASSWORD= clickhouse/clickhouse-server:24.3
 ```
-# 4.2. Проверка запуска контейнера
+
+## 4.2. Проверка запуска контейнера
 
 ```powershell
 curl.exe http://localhost:8123/ping
 # Ok.
 ```
-# 4.3. Инициализация таблицы
+## 4.3. Инициализация таблицы
 
 ```powershell
 Invoke-WebRequest -UseBasicParsing -Uri "http://localhost:8123/" -Method Post -Body "CREATE TABLE IF NOT EXISTS completed_orders_stats (order_id UInt64, completed_at DateTime, total_sum Decimal(18,2)) ENGINE = MergeTree() ORDER BY (completed_at, order_id)"
 ```
-# 4.4. Проверка создания таблицы 
+## 4.4. Проверка создания таблицы 
 
 ```powershell
 curl.exe "http://localhost:8123/?query=SHOW+TABLES+FROM+default"
@@ -127,12 +130,12 @@ curl.exe "http://localhost:8123/?query=SHOW+TABLES+FROM+default"
 ```
 # 5. Запуск приложения
 
-# 5.1. Первый запуск
+## 5.1. Первый запуск
 
 ```powershell
 .\mvnw.cmd clean spring-boot:run
 ```
-# 5.2. Быстрый повторный запуск
+## 5.2. Быстрый повторный запуск
 
 ```powershell
 .\mvnw.cmd spring-boot:run
