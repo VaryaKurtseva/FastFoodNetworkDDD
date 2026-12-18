@@ -97,7 +97,7 @@ docker inspect fastfood-clickhouse --format "{{.Config.Env}}"
 ### 4.1.1 Контейнера нет (первый запуск)
 
 ```powershell
-docker run -d --name fastfood-clickhouse -p 8123:8123 -p 9000:9000 -e CLICKHOUSE_DB=default -e CLICKHOUSE_USER=default -e CLICKHOUSE_PASSWORD= clickhouse/clickhouse-server:24.3
+docker run -d --name fastfood-clickhouse -p 8123:8123 -p 9000:9000 -e CLICKHOUSE_DB=default -e CLICKHOUSE_USER=default -e CLICKHOUSE_PASSWORD= -e CLICKHOUSE_SKIP_USER_SETUP=1 clickhouse/clickhouse-server:24.3
 ```
 ### 4.1.2. Контейнер есть, но остановлен
 
@@ -108,7 +108,7 @@ docker start fastfood-clickhouse
 
 ```powershell
 docker rm -f fastfood-clickhouse
-docker run -d --name fastfood-clickhouse -p 8123:8123 -p 9000:9000 -e CLICKHOUSE_DB=default -e CLICKHOUSE_USER=default -e CLICKHOUSE_PASSWORD= clickhouse/clickhouse-server:24.3
+docker run -d --name fastfood-clickhouse -p 8123:8123 -p 9000:9000 -e CLICKHOUSE_DB=default -e CLICKHOUSE_USER=default -e CLICKHOUSE_PASSWORD= -e CLICKHOUSE_SKIP_USER_SETUP=1 clickhouse/clickhouse-server:24.3
 ```
 
 ## 4.2. Проверка запуска контейнера
