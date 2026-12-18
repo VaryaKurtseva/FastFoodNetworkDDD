@@ -99,8 +99,7 @@ docker inspect fastfood-clickhouse --format "{{.Config.Env}}"
 ```powershell
 docker run -d --name fastfood-clickhouse -p 8123:8123 -p 9000:9000 -e CLICKHOUSE_DB=default -e CLICKHOUSE_USER=default -e CLICKHOUSE_PASSWORD= -e CLICKHOUSE_SKIP_USER_SETUP=1 clickhouse/clickhouse-server:24.3
 ```
-
-###Инициализация таблицы
+Инициализация таблицы
 
 ```powershell
 Invoke-WebRequest -UseBasicParsing -Uri "http://localhost:8123/" -Method Post -Body "CREATE TABLE IF NOT EXISTS completed_orders_stats (order_id UInt64, completed_at DateTime, total_sum Decimal(18,2)) ENGINE = MergeTree() ORDER BY (completed_at, order_id)"
