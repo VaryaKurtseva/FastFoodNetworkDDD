@@ -74,8 +74,8 @@ public class InventoryService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
         if (total.compareTo(CRITICAL_THRESHOLD) < 0) {
-            eventPublisher.publishEvent(
-                    new CriticalStockLevelReached(batch.getProduct(), total, CRITICAL_THRESHOLD));
+            eventPublisher.publishEvent(new CriticalStockLevelReached(
+                    batch.getProduct(), total, CRITICAL_THRESHOLD, "adjustStock"));
         }
     }
     @Transactional
@@ -110,7 +110,8 @@ public class InventoryService {
         // Проверка критического запаса после списания
         BigDecimal newTotal = total.subtract(qty);
         if (newTotal.compareTo(CRITICAL_THRESHOLD) < 0) {
-            eventPublisher.publishEvent(new CriticalStockLevelReached(product, newTotal, CRITICAL_THRESHOLD));
+            eventPublisher.publishEvent(new CriticalStockLevelReached(
+                    product, newTotal, CRITICAL_THRESHOLD, "consume"));
         }
     }
 }

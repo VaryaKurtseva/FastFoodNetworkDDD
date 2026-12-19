@@ -14,14 +14,16 @@ public class InventoryNotificationService {
 
     @EventListener
     public void onCriticalStock(CriticalStockLevelReached event) {
+        String reason = "adjustStock".equals(event.getSource())
+                ? "после инвентаризации"
+                : "после списания";
         String msg = String.format(
-                "ВНИМАНИЕ: Критический запас '%s' (осталось %s кг, порог %s кг). Требуется закупка!",
-                event.getProduct(), event.getCurrentQuantity(), event.getThreshold());
+                "ВНИМАНИЕ (%s): Критический запас '%s' (осталось %s кг, порог %s кг). Требуется решение по пополнению!",
+                reason, event.getProduct(), event.getCurrentQuantity(), event.getThreshold());
         notifications.add(msg);
         System.out.println(msg);
     }
 
-    /** Возвращает иммутабельную копию — безопасно для передачи в модель. */
     public List<String> getNotifications() {
         return List.copyOf(notifications);
     }
